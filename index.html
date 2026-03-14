@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MechPro — Bike Workshop System</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+    <aside class="sidebar" id="sidebar">
+        <div class="logo-area">
+            <div class="logo-icon">🏍</div>
+            <div>
+                <div class="logo-text">MechPro</div>
+                <div class="logo-sub">Workshop System</div>
+            </div>
+        </div>
+        <div class="shop-band">
+            <div class="shop-name">Sharma Bike Works</div>
+            <div class="shop-sub">Civil Lines, Meerut</div>
+        </div>
+        <div class="nav-sec">
+            <div class="nav-lbl">Main</div>
+            <div class="nav-item active" onclick="nav('dashboard')"><span class="nav-icon">📊</span>Dashboard</div>
+            <div class="nav-item" onclick="nav('jobs')"><span class="nav-icon">🔧</span>Job Cards<span
+                    class="nav-badge o" id="nb-jobs">0</span></div>
+        </div>
+        <div class="nav-sec">
+            <div class="nav-lbl">Workshop</div>
+            <div class="nav-item" onclick="nav('customers')"><span class="nav-icon">👥</span>Customers & Bikes</div>
+            <div class="nav-item" onclick="nav('mechanics')"><span class="nav-icon">👨‍🔧</span>Mechanics</div>
+        </div>
+        <div class="nav-sec">
+            <div class="nav-lbl">Inventory & Finance</div>
+            <div class="nav-item" onclick="nav('parts')"><span class="nav-icon">⚙️</span>Parts Stock<span
+                    class="nav-badge" id="nb-parts">0</span></div>
+            <div class="nav-item" onclick="nav('services')"><span class="nav-icon">💰</span>Service Rate Card</div>
+            <div class="nav-item" onclick="nav('billing')"><span class="nav-icon">🧾</span>Billing</div>
+            <div class="nav-item" onclick="nav('expenses')"><span class="nav-icon">💸</span>Expenses</div>
+            <div class="nav-item" onclick="nav('reports')"><span class="nav-icon">📈</span>Reports</div>
+        </div>
+        <div class="sidebar-foot">
+            <div class="ava">RS</div>
+            <div>
+                <div class="owner-name">Ramesh Sharma</div>
+                <div class="owner-role">Owner · Admin</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+        <header class="topbar">
+            <div style="display:flex;align-items:center;gap:10px">
+                <div class="hamburger" id="hamburger" onclick="toggleSidebar()">
+                    <span></span><span></span><span></span>
+                </div>
+                <div>
+                    <div class="pg-title" id="pg-title">Dashboard</div>
+                    <div class="pg-sub" id="pg-sub">Aaj ka overview</div>
+                </div>
+            </div>
+            <div class="tb-r">
+                <div class="datebadge" id="date-badge"></div>
+                <button class="tbtn tbtn-s" onclick="nav('parts')">⚙️ Parts</button>
+                <button class="tbtn tbtn-p" onclick="openJobModal()">🔧 New Job Card</button>
+            </div>
+        </header>
+
+        <div class="content">
+
+            <!-- DASHBOARD -->
+            <div class="section active" id="sec-dashboard">
+                <div class="g5 metric-row mb">
+                    <div class="metric o">
+                        <div class="mi">🔧</div>
+                        <div class="ml">Active Jobs</div>
+                        <div class="mv" id="d-active">0</div>
+                        <div class="ms nt">In workshop</div>
+                    </div>
+                    <div class="metric g">
+                        <div class="mi">✅</div>
+                        <div class="ml">Done Today</div>
+                        <div class="mv" id="d-done">0</div>
+                        <div class="ms up">Ready</div>
+                    </div>
+                    <div class="metric b">
+                        <div class="mi">💰</div>
+                        <div class="ml">Today Revenue</div>
+                        <div class="mv" id="d-rev">₹0</div>
+                        <div class="ms up">Collected</div>
+                    </div>
+                    <div class="metric a">
+                        <div class="mi">⏳</div>
+                        <div class="ml">Pending Delivery</div>
+                        <div class="mv" id="d-pend">0</div>
+                        <div class="ms dn">Call customers</div>
+                    </div>
+                    <div class="metric r">
+                        <div class="mi">⚠️</div>
+                        <div class="ml">Low Parts</div>
+                        <div class="mv" id="d-lowp">0</div>
+                        <div class="ms dn">Reorder</div>
+                    </div>
+                </div>
+                <div class="g2">
+                    <div>
+                        <div class="card">
+                            <div class="ct">Active Jobs <span class="tag to" id="d-active-tag">0</span></div>
+                            <div id="d-job-list"></div>
+                        </div>
+                        <div class="card">
+                            <div class="ct">Recent Activity</div>
+                            <div id="d-activity"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="card">
+                            <div class="ct">Weekly Revenue (₹)</div>
+                            <div class="barchart" id="d-chart"></div>
+                        </div>
+                        <div class="card">
+                            <div class="ct">Service Breakdown</div>
+                            <div id="d-svc-chart"></div>
+                        </div>
+                        <div class="card">
+                            <div class="ct">Quick Actions</div>
+                            <div class="g2" style="gap:7px">
+                                <button class="btn btn-p" style="width:100%;justify-content:center"
+                                    onclick="openJobModal()">🔧 New Job</button>
+                                <button class="btn btn-b" style="width:100%;justify-content:center"
+                                    onclick="nav('billing')">🧾 Invoice</button>
+                                <button class="btn btn-s" style="width:100%;justify-content:center"
+                                    onclick="nav('parts')">⚙️ Parts</button>
+                                <button class="btn btn-s" style="width:100%;justify-content:center"
+                                    onclick="nav('reports')">📈 Reports</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- JOB CARDS -->
+            <div class="section" id="sec-jobs">
+                <div class="flex jb ic mb gap">
+                    <div class="tabs" id="job-tabs">
+                        <div class="tab active" onclick="setJobTab(this,'all')">All</div>
+                        <div class="tab" onclick="setJobTab(this,'active')">Active</div>
+                        <div class="tab" onclick="setJobTab(this,'done')">Done</div>
+                        <div class="tab" onclick="setJobTab(this,'delivered')">Delivered</div>
+                    </div>
+                    <button class="btn btn-p" onclick="openJobModal()">+ New Job Card</button>
+                </div>
+                <div class="card" style="overflow-x:auto">
+                    <table style="min-width:880px">
+                        <thead>
+                            <tr>
+                                <th>Job ID</th>
+                                <th>Bike</th>
+                                <th>Customer</th>
+                                <th class="hide-mobile">Mechanic</th>
+                                <th class="hide-mobile">Services</th>
+                                <th>Est. Cost</th>
+                                <th>Status</th>
+                                <th class="hide-mobile">Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="jobs-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- CUSTOMERS & BIKES (merged) -->
+            <div class="section" id="sec-customers">
+                <div class="flex jb ic mb gap">
+                    <input type="text" id="cust-search" placeholder="Search by name, phone, or number plate..."
+                        style="max-width:340px" oninput="renderCustomers()">
+                    <div style="font-size:12px;color:var(--text3)">Customers Job Card se register hote hain 👆</div>
+                </div>
+                <div class="card" style="overflow-x:auto">
+                    <table style="min-width:800px">
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th class="hide-mobile">Phone</th>
+                                <th>Bikes</th>
+                                <th class="hide-mobile">Total Jobs</th>
+                                <th>Total Spent</th>
+                                <th class="hide-mobile">Last Visit</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cust-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- MECHANICS -->
+            <div class="section" id="sec-mechanics">
+                <div class="flex jb ic mb gap">
+                    <div style="font-size:13px;color:var(--text2)">Total: <strong id="mech-total">0</strong>
+                        &nbsp;|&nbsp; Active: <strong id="mech-active-count" style="color:var(--green)">0</strong></div>
+                    <button class="btn btn-p" onclick="openModal('new-mech-modal')">+ Add Mechanic</button>
+                </div>
+                <div class="g3" id="mech-cards"></div>
+            </div>
+
+            <!-- PARTS STOCK -->
+            <div class="section" id="sec-parts">
+                <div class="alert alert-a mb" id="parts-alert"><span>⚠️</span>
+                    <div><strong>Low Stock:</strong> <span id="parts-alert-txt">checking...</span></div>
+                </div>
+                <div class="flex jb ic mb gap">
+                    <div class="flex gap ic">
+                        <input type="text" id="parts-q" placeholder="Search parts..." style="max-width:240px"
+                            oninput="renderParts()">
+                        <select id="parts-cat-f" onchange="renderParts()" style="width:150px">
+                            <option value="">All Categories</option>
+                            <option>Engine</option>
+                            <option>Brake</option>
+                            <option>Electrical</option>
+                            <option>Body</option>
+                            <option>Tyres</option>
+                            <option>Lubricants</option>
+                            <option>Filters</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-p" onclick="openModal('add-part-modal')">+ Add Part</button>
+                </div>
+                <div class="card" style="overflow-x:auto">
+                    <table style="min-width:780px">
+                        <thead>
+                            <tr>
+                                <th>Part Name</th>
+                                <th class="hide-mobile">Category</th>
+                                <th class="hide-mobile">Part No.</th>
+                                <th>Stock</th>
+                                <th class="hide-mobile">Cost Price</th>
+                                <th>Sell Price</th>
+                                <th class="hide-mobile">Compatible</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="parts-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SERVICE RATE CARD -->
+            <div class="section" id="sec-services">
+                <div class="alert alert-b mb"><span>💡</span>
+                    <div>Yahan sab service ki prices save karo. Billing mein automatically use hongi — baar baar nahi
+                        likhna padega.</div>
+                </div>
+                <div class="flex jb ic mb gap">
+                    <div style="font-size:13px;color:var(--text2)">Total Services: <strong id="svc-count">0</strong>
+                    </div>
+                    <button class="btn btn-p" onclick="openModal('add-svc-modal')">+ Add Service</button>
+                </div>
+                <div class="card" style="overflow-x:auto">
+                    <table style="min-width:600px">
+                        <thead>
+                            <tr>
+                                <th>Service Name</th>
+                                <th>Category</th>
+                                <th>Price (₹)</th>
+                                <th>Duration</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="svc-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- BILLING -->
+            <div class="section" id="sec-billing">
+                <div class="g2 billing-grid">
+                    <div>
+                        <div class="card">
+                            <div class="ct">New Invoice</div>
+                            <div class="fr fr2 mbs" style="grid-template-columns:1fr 1fr">
+                                <div class="fg" style="margin:0"><label class="fl">Job Card</label>
+                                    <select id="inv-job" onchange="onJobSelect()">
+                                        <option value="">— Select Job —</option>
+                                    </select>
+                                </div>
+                                <div class="fg" style="margin:0"><label class="fl">Customer</label>
+                                    <input type="text" id="inv-cust" readonly placeholder="Auto-fill from job">
+                                </div>
+                            </div>
+
+                            <!-- Service chips (from rate card) -->
+                            <div
+                                style="background:var(--surface2);border-radius:9px;padding:12px;margin-bottom:12px;border:1px solid var(--border)">
+                                <div
+                                    style="font-size:10px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px">
+                                    Services / Parts Select Karo (Rate Card se)</div>
+                                <div id="svc-chips-billing" style="margin-bottom:10px"></div>
+                                <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:6px">
+                                    <div
+                                        style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px">
+                                        Parts / Custom Item Add Karo</div>
+                                    <!-- Smart part search -->
+                                    <div class="fg" style="margin-bottom:8px;position:relative">
+                                        <label class="fl">Part Name <span
+                                                style="color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0;font-size:9px">(type
+                                                karo — suggestions aayenge)</span></label>
+                                        <input type="text" id="inv-part-name"
+                                            placeholder="e.g. Brake Pad, Engine Oil, Spark Plug..."
+                                            oninput="onPartSearch()" autocomplete="off">
+                                        <div id="part-suggestions"
+                                            style="display:none;position:absolute;left:0;right:0;top:calc(100% - 1px);z-index:110;background:var(--surface);border:1px solid var(--orange);border-top:none;border-radius:0 0 8px 8px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.4)">
+                                        </div>
+                                    </div>
+                                    <div id="inv-stock-info"
+                                        style="display:none;background:var(--gl);border:1px solid var(--gm);border-radius:7px;padding:7px 10px;margin-bottom:8px;font-size:11px;color:var(--green)">
+                                        <span id="inv-stock-txt">—</span></div>
+                                    <div class="fr mbs" style="gap:8px;grid-template-columns:1fr 1fr 1fr">
+                                        <div class="fg" style="margin:0"><label class="fl">Qty</label><input
+                                                type="number" id="inv-qty" value="1" min="1" oninput="calcPartTotal()">
+                                        </div>
+                                        <div class="fg" style="margin:0"><label class="fl">Rate (₹)</label><input
+                                                type="number" id="inv-rate" placeholder="0" oninput="calcPartTotal()">
+                                        </div>
+                                        <div class="fg" style="margin:0"><label class="fl">Total</label><input
+                                                type="text" id="inv-itotal" readonly placeholder="₹0"></div>
+                                    </div>
+                                    <button class="btn btn-p" style="width:100%" onclick="addPartItem()">+ Add to
+                                        Bill</button>
+                                </div>
+                            </div>
+
+                            <!-- Added items list -->
+                            <div id="inv-items-wrap"></div>
+
+                            <!-- Totals -->
+                            <div
+                                style="background:var(--surface2);border-radius:9px;padding:12px;margin-top:8px;border:1px solid var(--border)">
+                                <div class="flex jb" style="font-size:13px;margin-bottom:8px"><span
+                                        style="color:var(--text2)">Subtotal</span><span id="inv-sub"
+                                        style="font-weight:700">₹0</span></div>
+                                <div class="flex jb ic" style="font-size:13px;margin-bottom:8px;gap:12px">
+                                    <span style="color:var(--text2)">Discount (₹)</span>
+                                    <input type="number" id="inv-disc" value="0" min="0"
+                                        style="width:80px;text-align:right" oninput="calcInvTotal()">
+                                </div>
+                                <div class="flex jb"
+                                    style="font-size:17px;font-weight:800;padding-top:10px;border-top:1px solid var(--border)">
+                                    <span>TOTAL</span><span id="inv-total" style="color:var(--orange)">₹0</span></div>
+                            </div>
+                            <div class="flex gap" style="margin-top:11px">
+                                <button class="btn btn-p" style="flex:1" onclick="saveInvoice()">✓ Save &amp;
+                                    Generate</button>
+                                <button class="btn btn-s" onclick="clearInvoice()">Clear</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="card">
+                            <div class="ct">Invoice Preview <button class="btn btn-sm btn-s"
+                                    onclick="printInvPreview()">🖨 Print PDF</button></div>
+                            <div id="inv-preview"
+                                style="font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.85;color:var(--text2)">
+                                <div style="text-align:center;font-weight:700;font-size:12px;color:var(--text)">🏍
+                                    Sharma Bike Works</div>
+                                <div style="border-top:1px dashed var(--border2);margin:8px 0"></div>
+                                <div style="color:var(--text3)">Job select karo — preview dikhega...</div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="ct">Invoice History <span id="inv-hist-count" class="tag to">0</span></div>
+                            <div style="overflow-x:auto">
+                                <table style="min-width:380px">
+                                    <thead>
+                                        <tr>
+                                            <th>Inv#</th>
+                                            <th>Customer</th>
+                                            <th>Bike</th>
+                                            <th>Amount</th>
+                                            <th>Date</th>
+                                            <th>PDF</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="inv-hist-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EXPENSES -->
+            <div class="section" id="sec-expenses">
+                <div class="flex jb ic mb gap">
+                    <div class="flex gap">
+                        <div class="metric r" style="padding:12px 16px;margin-bottom:0">
+                            <div class="ml">This Month</div>
+                            <div class="mv" id="exp-total">₹0</div>
+                        </div>
+                        <div class="metric a" style="padding:12px 16px;margin-bottom:0">
+                            <div class="ml">Parts Cost</div>
+                            <div class="mv" id="exp-parts-total">₹0</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-p" onclick="openModal('add-exp-modal')">+ Add Expense</button>
+                </div>
+                <div class="card" style="overflow-x:auto">
+                    <table style="min-width:600px">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th>Paid To</th>
+                            </tr>
+                        </thead>
+                        <tbody id="exp-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- REPORTS -->
+            <div class="section" id="sec-reports">
+                <div class="g4 metric-row mb">
+                    <div class="metric o">
+                        <div class="mi">🔧</div>
+                        <div class="ml">Monthly Jobs</div>
+                        <div class="mv">142</div>
+                        <div class="ms up">↑ 18</div>
+                    </div>
+                    <div class="metric g">
+                        <div class="mi">💰</div>
+                        <div class="ml">Monthly Revenue</div>
+                        <div class="mv">₹84k</div>
+                        <div class="ms up">↑ 12%</div>
+                    </div>
+                    <div class="metric b">
+                        <div class="mi">👥</div>
+                        <div class="ml">Repeat Customers</div>
+                        <div class="mv">68%</div>
+                        <div class="ms up">Good</div>
+                    </div>
+                    <div class="metric a">
+                        <div class="mi">⚙️</div>
+                        <div class="ml">Parts Revenue</div>
+                        <div class="mv">₹31k</div>
+                        <div class="ms nt">37%</div>
+                    </div>
+                </div>
+                <div class="g2 mb">
+                    <div class="card">
+                        <div class="ct">Monthly Revenue (₹)</div>
+                        <div class="barchart" id="rep-chart"></div>
+                    </div>
+                    <div class="card">
+                        <div class="ct">Top Services</div>
+                        <div id="rep-svcs"></div>
+                    </div>
+                </div>
+                <div class="g2">
+                    <div class="card">
+                        <div class="ct">Top Bike Brands</div>
+                        <div id="rep-brands"></div>
+                    </div>
+                    <div class="card">
+                        <div class="ct">Mechanic Performance</div>
+                        <div id="rep-mechs"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ============ MODALS ============ -->
+
+    <!-- SMART JOB CARD MODAL -->
+    <div class="modal-ov" id="job-modal">
+        <div class="modal" style="width:640px">
+            <div class="modal-title">🔧 New Job Card <span class="mcls" onclick="closeJobModal()">✕</span></div>
+
+            <!-- Plate search -->
+            <div
+                style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:12px;margin-bottom:12px">
+                <div
+                    style="font-size:10px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px">
+                    Step 1 — Number Plate Daalo</div>
+                <div class="flex gap ic">
+                    <input type="text" id="nj-plate" placeholder="UP14BX1234"
+                        style="text-transform:uppercase;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:800;letter-spacing:.08em;flex:1"
+                        oninput="this.value=this.value.toUpperCase().replace(/\s/g,'')">
+                    <button class="btn btn-p" onclick="lookupPlate()">Search 🔍</button>
+                </div>
+                <div id="nj-hint" style="font-size:11px;color:var(--text3);margin-top:5px">Number plate daalo aur Search
+                    karo.</div>
+            </div>
+
+            <!-- Found info -->
+            <div id="nj-found"
+                style="display:none;background:var(--gl);border:1px solid var(--gm);border-radius:9px;padding:12px;margin-bottom:12px">
+                <div
+                    style="font-size:10px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px">
+                    ✓ Bike Mili — Auto Filled</div>
+                <div class="fr fr3" style="gap:8px">
+                    <div>
+                        <div style="font-size:9px;color:var(--green);text-transform:uppercase;letter-spacing:.05em">
+                            Owner</div>
+                        <div style="font-size:13px;font-weight:700;margin-top:2px" id="nj-s-owner">—</div>
+                    </div>
+                    <div>
+                        <div style="font-size:9px;color:var(--green);text-transform:uppercase;letter-spacing:.05em">
+                            Phone</div>
+                        <div style="font-size:12px;font-family:'JetBrains Mono',monospace;font-weight:600;margin-top:2px"
+                            id="nj-s-phone">—</div>
+                    </div>
+                    <div>
+                        <div style="font-size:9px;color:var(--green);text-transform:uppercase;letter-spacing:.05em">Bike
+                        </div>
+                        <div style="font-size:12px;font-weight:700;margin-top:2px" id="nj-s-bike">—</div>
+                    </div>
+                </div>
+                <div class="fr fr2" style="gap:8px;margin-top:8px">
+                    <div>
+                        <div style="font-size:9px;color:var(--green);text-transform:uppercase;letter-spacing:.05em">Last
+                            Service</div>
+                        <div style="font-size:11px;margin-top:2px" id="nj-s-last">—</div>
+                    </div>
+                    <div>
+                        <div style="font-size:9px;color:var(--green);text-transform:uppercase;letter-spacing:.05em">
+                            Total Past Jobs</div>
+                        <div style="font-size:11px;margin-top:2px" id="nj-s-jobs">—</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New customer registration -->
+            <div id="nj-new-section"
+                style="display:none;background:var(--al);border:1px solid var(--am);border-radius:9px;padding:12px;margin-bottom:12px">
+                <div
+                    style="font-size:10px;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px">
+                    ⚡ Naya Bike — Customer Register Karo</div>
+                <div class="fr fr2" style="margin-bottom:8px">
+                    <div class="fg" style="margin:0"><label class="fl">Customer Name</label><input type="text"
+                            id="nj-new-name" placeholder="Customer ka naam"></div>
+                    <div class="fg" style="margin:0"><label class="fl">Phone</label><input type="text" id="nj-new-phone"
+                            placeholder="9876543210"></div>
+                </div>
+                <div class="fr fr3" style="margin-bottom:8px">
+                    <div class="fg" style="margin:0"><label class="fl">Brand</label>
+                        <select id="nj-new-brand">
+                            <option>Hero</option>
+                            <option>Honda</option>
+                            <option>Bajaj</option>
+                            <option>TVS</option>
+                            <option>Yamaha</option>
+                            <option>Royal Enfield</option>
+                            <option>Suzuki</option>
+                            <option>KTM</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="fg" style="margin:0"><label class="fl">Model</label><input type="text" id="nj-new-model"
+                            placeholder="Splendor, Pulsar..."></div>
+                    <div class="fg" style="margin:0"><label class="fl">Year</label><input type="number" id="nj-new-year"
+                            placeholder="2020" min="1990" max="2025"></div>
+                </div>
+                <div class="fr fr2">
+                    <div class="fg" style="margin:0"><label class="fl">Engine CC</label><input type="text"
+                            id="nj-new-cc" placeholder="125cc"></div>
+                    <div class="fg" style="margin:0"><label class="fl">Color</label><input type="text" id="nj-new-color"
+                            placeholder="Black..."></div>
+                </div>
+            </div>
+
+            <!-- Job details -->
+            <div id="nj-job-section" style="display:none">
+                <div
+                    style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:12px;margin-bottom:11px">
+                    <div
+                        style="font-size:10px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:.07em;margin-bottom:9px">
+                        Step 2 — Job Details</div>
+                    <div class="fr fr3" style="margin-bottom:9px">
+                        <div class="fg" style="margin:0"><label class="fl">Mechanic</label><select id="nj-mech">
+                                <option value="">— Select —</option>
+                            </select></div>
+                        <div class="fg" style="margin:0"><label class="fl">Service Type</label>
+                            <select id="nj-svc">
+                                <option>General Service</option>
+                                <option>Engine Repair</option>
+                                <option>Brake Service</option>
+                                <option>Electrical Work</option>
+                                <option>Tyre Change</option>
+                                <option>Oil Change</option>
+                                <option>Accident Repair</option>
+                                <option>Full Overhaul</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div class="fg" style="margin:0"><label class="fl">Priority</label>
+                            <select id="nj-priority">
+                                <option>Normal</option>
+                                <option>Urgent</option>
+                                <option>Express</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="fr fr2" style="margin-bottom:9px">
+                        <div class="fg" style="margin:0"><label class="fl">KM Reading</label><input type="number"
+                                id="nj-km" placeholder="12500"></div>
+                        <div class="fg" style="margin:0"><label class="fl">Estimated Cost (₹)</label><input
+                                type="number" id="nj-cost" placeholder="500"></div>
+                    </div>
+                    <div class="fg" style="margin-bottom:9px"><label class="fl">Customer Complaint</label><textarea
+                            id="nj-complaint" rows="2"
+                            placeholder="Engine miss, brake fail, awaaz aa rahi..."></textarea></div>
+                    <div class="fg" style="margin-bottom:9px"><label class="fl">Work to be Done</label><textarea
+                            id="nj-work" rows="2" placeholder="Oil change, piston check, wiring..."></textarea></div>
+                    <div class="fg" style="margin:0"><label class="fl">Special Notes</label><input type="text"
+                            id="nj-notes" placeholder="Customer ki request..."></div>
+                </div>
+                <button class="btn btn-p" style="width:100%;font-size:14px;padding:11px" onclick="saveJob()">✓ Create
+                    Job Card</button>
+            </div>
+
+            <div id="nj-start-hint" style="text-align:center;padding:28px;color:var(--text3)">
+                <div style="font-size:30px;margin-bottom:8px">🏍</div>
+                <div style="font-size:13px">Bike ka number plate daalo aur Search dabao</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD MECHANIC -->
+    <div class="modal-ov" id="new-mech-modal">
+        <div class="modal">
+            <div class="modal-title">Add Mechanic <span class="mcls" onclick="closeModal('new-mech-modal')">✕</span>
+            </div>
+            <div class="fr fr2">
+                <div class="fg"><label class="fl">Full Name</label><input type="text" id="nm-name"
+                        placeholder="Mechanic ka naam"></div>
+                <div class="fg"><label class="fl">Phone</label><input type="text" id="nm-phone"
+                        placeholder="9876543210"></div>
+            </div>
+            <div class="fr fr2">
+                <div class="fg"><label class="fl">Specialization</label>
+                    <select id="nm-spec">
+                        <option>All Rounder</option>
+                        <option>Engine Specialist</option>
+                        <option>Electrical Expert</option>
+                        <option>Body Work</option>
+                        <option>Tyre Specialist</option>
+                    </select>
+                </div>
+                <div class="fg"><label class="fl">Experience (Years)</label><input type="number" id="nm-exp"
+                        placeholder="5" min="0"></div>
+            </div>
+            <div class="fr fr2">
+                <div class="fg"><label class="fl">Shift</label>
+                    <select id="nm-shift">
+                        <option>Full Day (9AM–6PM)</option>
+                        <option>Morning (9AM–1PM)</option>
+                        <option>Evening (1PM–6PM)</option>
+                    </select>
+                </div>
+                <div class="fg"><label class="fl">Salary (₹/month)</label><input type="number" id="nm-salary"
+                        placeholder="15000"></div>
+            </div>
+            <button class="btn btn-p" style="width:100%" onclick="saveMechanic()">Add Mechanic</button>
+        </div>
+    </div>
+
+    <!-- ADD PART -->
+    <div class="modal-ov" id="add-part-modal">
+        <div class="modal">
+            <div class="modal-title">Add Part <span class="mcls" onclick="closeModal('add-part-modal')">✕</span></div>
+            <div class="fr fr2">
+                <div class="fg"><label class="fl">Part Name</label><input type="text" id="np-name"
+                        placeholder="Brake Pad Set..."></div>
+                <div class="fg"><label class="fl">Part Number</label><input type="text" id="np-num"
+                        placeholder="BP-1234"></div>
+            </div>
+            <div class="fr fr3">
+                <div class="fg"><label class="fl">Category</label><select id="np-cat">
+                        <option>Engine</option>
+                        <option>Brake</option>
+                        <option>Electrical</option>
+                        <option>Body</option>
+                        <option>Tyres</option>
+                        <option>Lubricants</option>
+                        <option>Filters</option>
+                        <option>Other</option>
+                    </select></div>
+                <div class="fg"><label class="fl">Stock (Units)</label><input type="number" id="np-stock"
+                        placeholder="10"></div>
+                <div class="fg"><label class="fl">Reorder At</label><input type="number" id="np-reorder" value="5">
+                </div>
+            </div>
+            <div class="fr fr2">
+                <div class="fg"><label class="fl">Cost Price (₹)</label><input type="number" id="np-cost"
+                        placeholder="100"></div>
+                <div class="fg"><label class="fl">Sell Price (₹)</label><input type="number" id="np-sell"
+                        placeholder="150"></div>
+            </div>
+            <div class="fg"><label class="fl">Compatible Bikes</label><input type="text" id="np-compat"
+                    placeholder="Hero Splendor, Honda Shine..."></div>
+            <button class="btn btn-p" style="width:100%" onclick="savePart()">Add to Inventory</button>
+        </div>
+    </div>
+
+    <!-- ADD SERVICE -->
+    <div class="modal-ov" id="add-svc-modal">
+        <div class="modal">
+            <div class="modal-title">Add Service to Rate Card <span class="mcls"
+                    onclick="closeModal('add-svc-modal')">✕</span></div>
+            <div class="alert alert-b" style="margin-bottom:14px"><span>💡</span>
+                <div>Yahan jo price daalo woh billing mein automatically aa jayega.</div>
+            </div>
+            <div class="fr fr2">
+                <div class="fg"><label class="fl">Service Name</label><input type="text" id="ns-name"
+                        placeholder="Oil Change, Brake Service..."></div>
+                <div class="fg"><label class="fl">Category</label>
+                    <select id="ns-cat">
+                        <option>Labour</option>
+                        <option>Oil & Fluids</option>
+                        <option>Brake</option>
+                        <option>Engine</option>
+                        <option>Electrical</option>
+                        <option>Tyres</option>
+                        <option>Cleaning</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+            </div>
+            <div class="fr fr2">
+                <div class="fg"><label class="fl">Price (₹)</label><input type="number" id="ns-price" placeholder="350">
+                </div>
+                <div class="fg"><label class="fl">Typical Duration</label><input type="text" id="ns-dur"
+                        placeholder="1 hour, 30 mins..."></div>
+            </div>
+            <div class="fg"><label class="fl">Description</label><input type="text" id="ns-desc"
+                    placeholder="Kya hoga is service mein..."></div>
+            <button class="btn btn-p" style="width:100%" onclick="saveService()">Add Service</button>
+        </div>
+    </div>
+
+    <!-- ADD EXPENSE -->
+    <div class="modal-ov" id="add-exp-modal">
+        <div class="modal">
+            <div class="modal-title">Add Expense <span class="mcls" onclick="closeModal('add-exp-modal')">✕</span></div>
+            <div class="fr fr2">
+                <div class="fg"><label class="fl">Category</label><select id="ne-cat">
+                        <option>Parts Purchase</option>
+                        <option>Rent</option>
+                        <option>Electricity</option>
+                        <option>Salary</option>
+                        <option>Tools</option>
+                        <option>Miscellaneous</option>
+                    </select></div>
+                <div class="fg"><label class="fl">Amount (₹)</label><input type="number" id="ne-amt" placeholder="500">
+                </div>
+            </div>
+            <div class="fr fr2">
+                <div class="fg"><label class="fl">Description</label><input type="text" id="ne-desc"
+                        placeholder="Kya kharida/diya"></div>
+                <div class="fg"><label class="fl">Paid To</label><input type="text" id="ne-to"
+                        placeholder="Supplier / Person"></div>
+            </div>
+            <button class="btn btn-p" style="width:100%" onclick="saveExpense()">Save Expense</button>
+        </div>
+    </div>
+
+    <!-- JOB DETAIL -->
+    <div class="modal-ov" id="job-detail-modal">
+        <div class="modal" style="width:620px">
+            <div class="modal-title"><span id="jd-title">Job Details</span><span class="mcls"
+                    onclick="closeModal('job-detail-modal')">✕</span></div>
+            <div id="jd-content"></div>
+        </div>
+    </div>
+
+    <!-- CUSTOMER DETAIL -->
+    <div class="modal-ov" id="cust-detail-modal">
+        <div class="modal" style="width:580px">
+            <div class="modal-title"><span id="cd-title">Customer Details</span><span class="mcls"
+                    onclick="closeModal('cust-detail-modal')">✕</span></div>
+            <div id="cd-content"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
